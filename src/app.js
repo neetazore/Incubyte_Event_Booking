@@ -18,6 +18,8 @@ app.get("/", (req, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/events", eventRoutes);
-app.use("/api/bookings", bookingRoutes);
+
+// Booking routes
+app.use("/api", bookingRoutes);
 
 module.exports = app;

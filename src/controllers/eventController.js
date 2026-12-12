@@ -68,7 +68,15 @@ function getEvents(req, res) {
 
 // Search Events
 function searchEvents(req, res) {
-  const { q, category } = req.query;
+  const {
+    q,
+    category,
+    venue,
+    dateFrom,
+    dateTo,
+    minPrice,
+    maxPrice
+  } = req.query;
 
   let sql = "SELECT * FROM events WHERE 1=1";
   const params = [];
@@ -81,6 +89,31 @@ function searchEvents(req, res) {
   if (category) {
     sql += " AND category LIKE ?";
     params.push(`%${category}%`);
+  }
+
+  if (venue) {
+    sql += " AND venue LIKE ?";
+    params.push(`%${venue}%`);
+  }
+
+  if (dateFrom) {
+    sql += " AND dateTime >= ?";
+    params.push(dateFrom);
+  }
+
+  if (dateTo) {
+    sql += " AND dateTime <= ?";
+    params.push(dateTo);
+  }
+
+  if (minPrice !== undefined && minPrice !== "") {
+    sql += " AND ticketPrice >= ?";
+    params.push(Number(minPrice));
+  }
+
+  if (maxPrice !== undefined && maxPrice !== "") {
+    sql += " AND ticketPrice <= ?";
+    params.push(Number(maxPrice));
   }
 
   sql += " ORDER BY dateTime ASC";

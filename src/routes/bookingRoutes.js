@@ -8,17 +8,10 @@ const {
   cancelBooking
 } = require("../controllers/bookingController");
 
-const {
-  authenticateToken
-} = require("../middleware/auth");
+const { authenticateToken } = require("../middleware/auth");
 
-// Book Event (Login Required)
-router.post("/:id", authenticateToken, bookEvent);
-
-// Get My Bookings (Login Required)
-router.get("/my", authenticateToken, getMyBookings);
-
-// Cancel Booking (Login Required)
-router.delete("/:id", authenticateToken, cancelBooking);
+router.post("/events/:id/book", authenticateToken, bookEvent);
+router.get("/bookings/me", authenticateToken, getMyBookings);
+router.post("/bookings/:id/cancel", authenticateToken, cancelBooking);
 
 module.exports = router;
