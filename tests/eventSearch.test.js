@@ -1,3 +1,4 @@
+
 import { describe, it, expect, beforeEach } from "vitest";
 
 const express = require("express");
@@ -12,8 +13,13 @@ app.use(express.json());
 app.get("/events/search", searchEvents);
 
 beforeEach(() => {
+  // Delete bookings first because of foreign key constraints
+  db.prepare("DELETE FROM bookings").run();
+
+  // Now safely delete existing events
   db.prepare("DELETE FROM events").run();
 
+  // Insert first test event
   db.prepare(`
     INSERT INTO events (
       eventCode, name, venue, category,
@@ -30,6 +36,7 @@ beforeEach(() => {
     50
   );
 
+  // Insert second test event
   db.prepare(`
     INSERT INTO events (
       eventCode, name, venue, category,
