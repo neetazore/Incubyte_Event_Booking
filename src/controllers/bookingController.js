@@ -137,8 +137,41 @@ function cancelBooking(req, res) {
   });
 }
 
+function addSeats(req, res) {
+  const eventId = Number(req.params.id);
+  const seats = Number(req.body.seats);
+
+  if (!Number.isInteger(seats) || seats < 1) {
+    return res.status(400).json({
+      message: "Seats must be a positive integer"
+    });
+  }
+
+  const event = db.prepare(
+    "SELECT * FROM events WHERE id = ?"
+  ).get(eventId);
+
+  if (!event) {
+    return res.status(404).json({
+      message: "Event not found"
+    });
+  }
+
+  db.prepare(`
+    UPDATE events
+    SET seatsAvailable = seatsAvailable + ?
+    WHERE id = ?
+  `).run(seats, eventId);
+
+  return res.status(200).json({
+    message: "Seats added successfully",
+    addedSeats: seats
+  });
+}
+
 module.exports = {
   bookEvent,
   getMyBookings,
-  cancelBooking
+  cancelBooking,
+  addSeats
 };
